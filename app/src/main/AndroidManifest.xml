@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+
+    <application android:name=".MusikApplication" android:allowBackup="false" android:icon="@mipmap/musik" android:roundIcon="@mipmap/musik" android:label="@string/app_name" android:supportsRtl="true" android:theme="@style/Theme.Qingyin">
+        <activity android:name=".PodHomeActivity" android:windowSoftInputMode="adjustNothing" android:exported="true" android:launchMode="singleTask" android:configChanges="uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".qq.QqVerificationActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".qq.QqCaptchaActivity" android:exported="false"/>
+        <activity-alias android:name=".MainActivity" android:targetActivity=".PodHomeActivity" android:exported="false"/>
+        <activity android:name=".NowPlayingActivity" android:theme="@style/Theme.Musik.Player" android:exported="false"/>
+        <activity android:name=".ai.AiChatActivity" android:exported="false" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:name=".ai.AiSettingsActivity" android:exported="false" android:windowSoftInputMode="adjustNothing"/>
+        <activity android:name=".automation.AutomationActivity" android:exported="false"/>
+        <receiver android:name=".automation.AutomationReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <service android:name=".ui.glass.BingWallpaperJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:name=".collection.PlaylistSyncJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:name=".ai.ResearchJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:name=".automation.DailyRecommendationJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:name=".playback.PlaybackService" android:exported="true" android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService"/>
+                <action android:name="android.media.browse.MediaBrowserService"/>
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>

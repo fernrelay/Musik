@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingHorizontal="32dp" android:paddingBottom="12dp">
+<FrameLayout android:layout_width="match_parent" android:layout_height="48dp">
+    <Button android:id="@+id/closeButton" android:tag="player-glyph" android:layout_width="74dp" android:layout_height="match_parent" android:layout_gravity="center" android:background="@android:color/transparent" android:contentDescription="收起正在播放"/>
+    <View android:layout_width="44dp" android:layout_height="4dp" android:layout_gravity="center" android:background="@drawable/player_handle" android:importantForAccessibility="no"/>
+    <TextView android:id="@+id/screenTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:text="正在播放"/>
+</FrameLayout>
+<FrameLayout android:id="@+id/playerBody" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:id="@+id/lyricsStage" android:layout_marginTop="78dp" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+<TextView android:id="@+id/lyricLookupStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="32dp" android:gravity="center_vertical" android:textColor="@color/text_secondary" android:textSize="13sp" android:visibility="gone"/>
+<Button android:id="@+id/lyricFollow" style="@style/QingyinBottomButton" android:layout_width="match_parent" android:layout_height="48dp" android:text="回到当前行" android:textSize="14sp" android:visibility="gone"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<com.qingyin.a306player.ui.LyricListView android:id="@+id/lyricList" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingVertical="12dp"/>
+<TextView android:id="@+id/lyricEmpty" android:layout_width="match_parent" android:layout_height="match_parent" android:text="暂无歌词" android:paddingTop="40dp" android:textSize="16sp" android:textColor="@color/text_secondary" android:gravity="center_horizontal|top" android:visibility="gone"/>
+</FrameLayout></LinearLayout>
+<LinearLayout android:id="@+id/transportStack" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clipChildren="false">
+<FrameLayout android:id="@+id/coverStage" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<com.qingyin.a306player.ui.glass.liquid.PlayerArtworkView android:id="@+id/albumArt" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="专辑封面"/>
+
+</FrameLayout>
+<LinearLayout android:id="@+id/captionLabels" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="70dp" android:gravity="center_vertical" android:orientation="horizontal">
+<LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:id="@+id/playingTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="23sp" android:textStyle="bold" android:textColor="@color/text_primary" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false"/>
+<TextView android:id="@+id/playingArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/text_secondary" android:maxLines="1" android:ellipsize="end" android:paddingTop="4dp" android:includeFontPadding="false"/>
+</LinearLayout>
+<ImageButton android:id="@+id/researchSong" android:tag="player-glyph" android:layout_width="48dp" android:layout_height="48dp" android:background="@android:color/transparent" android:src="@drawable/ic_glass_ai" android:contentDescription="AI 音乐手记"/>
+<ImageButton android:id="@+id/pinSong" android:tag="player-glyph" android:layout_width="48dp" android:layout_height="48dp" android:background="@android:color/transparent" android:src="@drawable/ic_player_star" android:contentDescription="加入我喜欢"/>
+<ImageButton android:id="@+id/songMore" android:tag="player-glyph" android:layout_width="48dp" android:layout_height="48dp" android:background="@android:color/transparent" android:src="@drawable/ic_glass_more" android:contentDescription="曲目操作"/>
+</LinearLayout>
+<TextView android:id="@+id/playingSource" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="14dp" android:textSize="11sp" android:textColor="@color/text_secondary" android:gravity="center" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="56dp">
+<com.qingyin.a306player.ui.glass.liquid.LiquidSeekBar android:id="@+id/positionSeekBar" android:layout_width="match_parent" android:layout_height="48dp"/>
+<TextView android:id="@+id/positionText" android:layout_width="wrap_content" android:layout_height="20dp" android:layout_gravity="bottom|start" android:layout_marginStart="8dp" android:text="0:00" android:textSize="12sp" android:textColor="#AFFFFFFF"/>
+<TextView android:id="@+id/durationText" android:layout_width="wrap_content" android:layout_height="20dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:text="--:--" android:textSize="12sp" android:textColor="#AFFFFFFF"/>
+</FrameLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="108dp" android:gravity="center">
+<ImageButton android:id="@+id/previousButton" android:tag="player-glyph" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="37dp" android:src="@drawable/ic_player_previous" android:scaleType="centerInside" android:padding="5dp" android:contentDescription="上一首"/>
+<ImageButton android:id="@+id/playPauseButton" android:tag="player-glyph" android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/ic_player_play" android:scaleType="centerInside" android:padding="7dp" android:contentDescription="播放或暂停"/>
+<ImageButton android:id="@+id/nextButton" android:tag="player-glyph" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginStart="37dp" android:src="@drawable/ic_player_next" android:scaleType="centerInside" android:padding="5dp" android:contentDescription="下一首"/>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="72dp" android:gravity="center_vertical">
+<ImageView android:layout_width="16dp" android:layout_height="16dp" android:importantForAccessibility="no" android:src="@drawable/ic_player_quiet"/>
+<com.qingyin.a306player.ui.glass.liquid.LiquidSeekBar android:id="@+id/musicVolume" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:contentDescription="媒体音量"/>
+<ImageView android:layout_width="18dp" android:layout_height="18dp" android:importantForAccessibility="no" android:src="@drawable/ic_player_loud"/>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical">
+<Button android:id="@+id/lyricsButton" android:tag="player-glyph" style="@style/QingyinBottomButton" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="歌词" android:textSize="14sp" android:contentDescription="显示或隐藏歌词"/>
+<Button android:id="@+id/modeButton" android:tag="player-glyph" style="@style/QingyinBottomButton" android:layout_width="0dp" android:layout_height="48dp" android:visibility="gone" android:layout_marginStart="12dp" android:text="顺序" android:textSize="14sp" android:contentDescription="播放模式"/>
+<ImageButton android:id="@+id/audioRoute" android:tag="player-glyph" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:background="@android:color/transparent" android:src="@drawable/ic_player_output" android:contentDescription="音频输出"/>
+<Button android:id="@+id/queueButton" android:tag="player-glyph" style="@style/QingyinBottomButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:contentDescription="播放队列"/>
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>
+</LinearLayout>

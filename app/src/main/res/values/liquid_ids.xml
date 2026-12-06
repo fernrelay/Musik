@@ -1,0 +1,5 @@
+<resources>
+    <item name="musik_home_content" type="id" />
+    <item name="liquid_control" type="id" />
+    <item name="playerQueueList" type="id" />
+</resources>

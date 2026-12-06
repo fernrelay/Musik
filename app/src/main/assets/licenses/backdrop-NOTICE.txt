@@ -1,0 +1,13 @@
+Musik LiquidSurface and InteractiveHighlight reference
+Copyright 2025 Kyant. Licensed under the Apache License, Version 2.0.
+https://github.com/Kyant0/AndroidLiquidGlass/tree/eada9a8600142c1bd6a5c5fc143d06f599cdfaef
+Original files: catalog/src/main/java/com/kyant/backdrop/catalog/components/LiquidButton.kt; catalog/src/main/java/com/kyant/backdrop/catalog/utils/{InteractiveHighlight,DragGestureInspector}.kt.
+Modifications: relocated helper package; extracted LiquidSurface; standard Android rounded capsule in place of ContinuousCapsule; motion opt-out; slot-based content and interaction; bounded scrim for artwork readability; optional lens-disable switch for instrumented A/B verification. Optical pipeline and interaction equations retained.
+Dependency io.github.kyant0:backdrop:1.0.0 is unchanged. No QWEA0 source or binary is included.
+
+Four-page navigation additionally adapts LiquidBottomTabs.kt, LiquidBottomTab.kt and
+utils/DampedDragAnimation.kt from the same pinned commit and Apache-2.0 license.
+Changes: relocated packages, standard rounded capsule, clipped press highlights;
+the upstream combined backdrop, moving lens, chromatic aberration and drag equations remain.
+The rail follows Musik's application theme. External pager updates move the indicator
+without issuing a second navigation request; drag completion alone emits selection.

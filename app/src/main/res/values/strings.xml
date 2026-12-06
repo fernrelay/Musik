@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Musik</string>
+    <string name="stage_label">Musik · 本地播放</string>
+    <string name="library">音乐库</string>
+    <string name="settings">设置</string>
+</resources>

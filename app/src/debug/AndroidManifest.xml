@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".ui.glass.liquid.LiquidReferenceActivity" android:exported="false" />
+        <activity
+            android:name=".qq.QqVerificationActivity"
+            android:exported="false" />
+    </application>
+</manifest>
