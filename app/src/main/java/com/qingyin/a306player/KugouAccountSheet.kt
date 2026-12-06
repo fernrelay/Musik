@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import org.json.JSONObject
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qingyin.a306player.kugou.*
@@ -35,64 +37,125 @@ internal fun KugouAccountSheet(close: () -> Unit) {
                 KugouAccount.logout(context)
                 session = null
             }
-        } ?: KugouLogin { session = it }
+        } ?: run {
+            var qr by rememberSaveable { mutableStateOf(false) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DialogAction("短信验证码", Modifier.weight(1f), selected = !qr) { qr = false }
+                DialogAction("扫码登录", Modifier.weight(1f), selected = qr) { qr = true }
+            }
+            if (qr) KugouLogin { session = it } else KugouSmsLogin { session = it }
+        }
     }
+}
+
+@Composable
+private fun KugouSmsLogin(connected: (KugouAccount) -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember(context) { KugouAccount.prefs(context) }
+    val scope = rememberCoroutineScope()
+    var phone by remember { mutableStateOf("") }
+    var captcha by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var until by remember { mutableLongStateOf(prefs.getLong("smsUntil", 0L)) }
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(until) {
+        do {
+            seconds = ((until - System.currentTimeMillis() + 999) / 1000).coerceIn(0, 60).toInt()
+            if (seconds > 0) delay(500)
+        } while (seconds > 0)
+    }
+    val validPhone = phone.length == 11 && phone.startsWith('1')
+    fun submit(send: Boolean) {
+        if (busy || !validPhone || (send && System.currentTimeMillis() < until) ||
+            (!send && captcha.length !in 4..8)) return
+        busy = true
+        message = ""
+        scope.launch {
+            try {
+                val args = JSONObject().put("phone", phone).put("mid", prefs.getString("smsMid", null))
+                if (send) {
+                    val result = KugouDart.request(context, "sendSms", args)
+                    val sent = result.getBoolean("sent")
+                    val error = result.optInt("code")
+                    if (sent || error == 20016) {
+                        until = System.currentTimeMillis() + 60_000
+                        prefs.edit().putLong("smsUntil", until).putString("smsMid", result.getString("mid")).apply()
+                    }
+                    message = when {
+                        sent -> "验证码已发送，请查看手机短信"
+                        error == 20015 -> "该号码已达酷狗短信发送上限"
+                        error == 20016 -> "发送过于频繁，请稍后重试"
+                        error == 20017 -> "请检查手机号码"
+                        else -> "酷狗未确认发送，请稍后再试"
+                    }
+                } else {
+                    val reply = KugouDart.request(context, "verifySms", args.put("captcha", captcha))
+                    if (reply.optBoolean("rejected")) message = "酷狗未确认登录，请检查验证码是否正确或已过期"
+                    else {
+                        val account = KugouAccount.fromLogin(reply)
+                        withContext(Dispatchers.IO) { account.persist(context) }
+                        captcha = ""
+                        connected(account)
+                    }
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { message = "未能连接酷狗，请检查网络后重试" }
+            finally { busy = false }
+        }
+    }
+    DialogInput(phone, { phone = it.filter { c -> c in '0'..'9' }.take(11); captcha = ""; message = "" },
+        "11 位手机号", keyboard = KeyboardType.Phone, enabled = !busy)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        DialogInput(captcha, { captcha = it.filter { c -> c in '0'..'9' }.take(8) },
+            "短信验证码", Modifier.weight(1f), keyboard = KeyboardType.Number, enabled = !busy,
+            onDone = { submit(false) })
+        DialogAction(if (seconds > 0) "${seconds} 秒后重发" else "获取验证码",
+            enabled = validPhone && !busy && seconds == 0) { submit(true) }
+    }
+    if (message.isNotBlank()) Text(message, color = LocalGlassPalette.current.text, fontSize = 14.sp)
+    DialogAction(if (busy) "处理中…" else "登录酷狗音乐", Modifier.fillMaxWidth(),
+        enabled = validPhone && captcha.length in 4..8 && !busy) { submit(false) }
 }
 
 @Composable
 private fun KugouLogin(connected: (KugouAccount) -> Unit) {
     val context = LocalContext.current
-    var address by rememberSaveable { mutableStateOf(KugouAccount.prefs(context).getString("address", "").orEmpty()) }
     var attempt by remember { mutableIntStateOf(0) }
-    var working by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var message by remember { mutableStateOf("") }
-    Text("搜歌和公开曲目可直接使用。读取个人歌单时，请连接你信任的 KuGouMusicApi 服务，用酷狗 App 扫码授权。",
+    Text("用酷狗音乐 App 扫码，即可在资料库中查看自己的歌单。",
         color = LocalGlassPalette.current.secondary, fontSize = 14.sp, lineHeight = 21.sp)
-    DialogInput(address, { address = it }, "HTTPS 服务地址", enabled = !working)
     if (attempt > 0) LaunchedEffect(attempt) {
-        working = true
-        code = null
-        message = "正在获取二维码…"
         try {
-            val account = KugouAccount.connect(address)
-            val (qrKey, bitmap) = withContext(Dispatchers.IO) {
-                val data = account.get("login/qr/key").getJSONObject("data")
-                val key = data.optString("qrcode").ifBlank { data.getString("key") }
-                val image = account.get("login/qr/create", "key" to key, "qrimg" to "true")
-                    .getJSONObject("data").getString("base64").substringAfter(',')
-                require(image.length <= 500_000)
-                val bytes = Base64.decode(image, Base64.DEFAULT)
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                require(bounds.outWidth in 1..1024 && bounds.outHeight in 1..1024)
-                key to requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
-            }
-            code = bitmap
-            message = "请用酷狗 App 扫描二维码"
-            repeat(90) {
-                delay(2000)
-                when (withContext(Dispatchers.IO) { account.poll(qrKey) }) {
-                    0 -> { message = "二维码已过期"; return@LaunchedEffect }
-                    2 -> message = "已扫码，请在酷狗 App 中确认"
-                    4 -> {
-                        withContext(Dispatchers.IO) { account.persist(context) }
-                        KugouAccount.prefs(context).edit().putString("address", account.base.toString()).apply()
-                        connected(account)
-                        return@LaunchedEffect
-                    }
+            message = "正在获取二维码…"
+            val reply = KugouDart.request(context, "login") { update ->
+                if (update.getString("state") == "scanned") message = "已扫码，请在酷狗 App 中确认"
+                else {
+                    val image = update.getString("image").substringAfter(',')
+                    require(image.length in 1..500_000)
+                    val bytes = Base64.decode(image, Base64.DEFAULT)
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    require(bounds.outWidth in 1..1024 && bounds.outHeight in 1..1024)
+                    code = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+                    message = "请用酷狗音乐 App 扫描二维码"
                 }
             }
-            message = "登录等待超时，请重新获取二维码"
+            if (reply.optBoolean("expired")) message = "二维码已过期，请重新获取"
+            else {
+                val account = KugouAccount.fromLogin(reply)
+                withContext(Dispatchers.IO) { account.persist(context) }
+                connected(account)
+            }
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { message = if (e is IllegalArgumentException) "请检查 HTTPS 服务地址及二维码格式" else "未能完成登录，请检查服务连接后重试" }
-        finally { working = false; code = null }
+        catch (_: Exception) { message = "登录未完成，请检查网络后重新获取二维码" }
+        finally { code = null; attempt = 0 }
     }
-    code?.let { Image(it.asImageBitmap(), "酷狗登录二维码", Modifier.fillMaxWidth().height(180.dp)) }
+    code?.let { Image(it.asImageBitmap(), "酷狗登录二维码", Modifier.fillMaxWidth().height(190.dp)) }
     if (message.isNotBlank()) Text(message, color = LocalGlassPalette.current.text, fontSize = 14.sp)
-    DialogAction(if (working) "取消登录" else "获取登录二维码", Modifier.fillMaxWidth(),
-        enabled = working || address.isNotBlank()) {
-        if (working) { attempt = 0; code = null; message = "" } else attempt++
+    DialogAction(if (attempt > 0) "取消登录" else "获取登录二维码", Modifier.fillMaxWidth()) {
+        if (attempt > 0) { attempt = 0; code = null; message = "" } else attempt = 1
     }
 }
 
@@ -101,7 +164,8 @@ private data class KugouList(val id: String, val name: String)
 @Composable
 private fun KugouPlaylists(account: KugouAccount) {
     var selected by remember { mutableStateOf<KugouList?>(null) }
-    val play = rememberKugouAction()
+    val play = rememberKugouAction(account.tag)
+    val context = LocalContext.current
     Text(selected?.name ?: "我的歌单", color = LocalGlassPalette.current.text, fontSize = 19.sp)
     selected?.let { DialogAction("返回我的歌单", Modifier.fillMaxWidth()) { selected = null } }
     key(selected) {
@@ -119,18 +183,13 @@ private fun KugouPlaylists(account: KugouAccount) {
             failed = false
             try {
                 val id = selected?.id
-                val rows = withContext(Dispatchers.IO) {
-                    val paging = arrayOf("page" to page.toString(), "pagesize" to "30")
-                    if (id == null) account.get("user/playlist", *paging).accountRows()
-                    else account.get("playlist/track/all", "id" to id, *paging).accountRows()
-                }
-                if (id == null) lists = (lists + (0 until rows.length()).mapNotNull { i ->
-                    val item = rows.optJSONObject(i) ?: return@mapNotNull null
+                val result = withContext(Dispatchers.IO) { account.page(context, id, page) }
+                if (id == null) lists = (lists + result.rows.mapNotNull { item ->
                     val key = item.optString("global_collection_id")
                     if (key.isBlank()) null else KugouList(key, item.optString("name").ifBlank { item.optString("listname","未命名歌单") })
                 }).distinctBy { it.id }
-                else songs = (songs + KugouMusic.songs(rows)).distinctBy { it.hash }
-                more = rows.length() >= 30
+                else songs = (songs + KugouMusic.songs(org.json.JSONArray(result.rows))).distinctBy { it.hash }
+                more = result.more
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { failed = true }
             finally { busy = false }

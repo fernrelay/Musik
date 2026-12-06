@@ -45,7 +45,7 @@ internal fun KugouSearchResults(term: String, list: LazyListState, keyboard: Boo
 }
 
 @Composable
-internal fun rememberKugouAction(): (KugouSong, Boolean) -> Unit {
+internal fun rememberKugouAction(owner: String? = null): (KugouSong, Boolean) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Job?>(null) }
@@ -55,7 +55,8 @@ internal fun rememberKugouAction(): (KugouSong, Boolean) -> Unit {
             try {
                 val (link, account) = withContext(Dispatchers.IO) {
                     val session = KugouAccount.read(context)
-                    KugouMusic.resolve(song.hash, session) to session?.tag
+                    if (owner != null && session?.tag != owner) throw KugouUnavailable("请重新打开当前账号的歌单")
+                    KugouMusic.resolve(context, song.hash, session, song.albumId, song.audioId) to session?.tag
                 }
                 (context.findHostActivity() as? PodHomeActivity)?.playKugou(song, link.cover, account, enqueue)
             } catch (e: CancellationException) { throw e }

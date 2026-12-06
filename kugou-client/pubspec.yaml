@@ -1,0 +1,7 @@
+name: musik_kugou_client
+publish_to: none
+environment:
+  sdk: ^3.11.4
+dependencies:
+  http: 1.6.0
+  kugou_api: 0.2.0

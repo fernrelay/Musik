@@ -17,10 +17,15 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-internal data class KugouSong(val hash: String, val title: String, val artist: String, val album: String) {
+internal data class KugouSong(val hash: String, val title: String, val artist: String, val album: String,
+                              val albumId: Long = 0, val audioId: Long = 0) {
     fun mediaItem(cover: Uri?, account: String?): MediaItem {
         val uri = Uri.Builder().scheme("musik-kugou").authority("song").appendPath(hash)
-            .apply { if (account != null) appendQueryParameter("account",account) }.build()
+            .apply {
+                if (account != null) appendQueryParameter("account", account)
+                if (albumId > 0) appendQueryParameter("album", albumId.toString())
+                if (audioId > 0) appendQueryParameter("audio", audioId.toString())
+            }.build()
         val metadata = MediaMetadata.Builder().setTitle(title).setArtist(artist).setAlbumTitle(album)
             .setArtworkUri(cover).setExtras(Bundle().apply { putString(PlaybackExtras.SOURCE_FORMAT, "在线") }).build()
         return MediaItem.Builder().setMediaId("kugou:$hash").setUri(uri)
@@ -60,20 +65,20 @@ internal object KugouMusic {
             val title = row.optString("songname").ifBlank { filename.substringAfter(" - ") }
             if (title.isBlank()) continue
             add(KugouSong(hash, title, row.optString("singername").ifBlank { filename.substringBefore(" - ", "") },
-                row.optString("album_name")))
+                row.optString("album_name"), row.optLong("album_id"), row.optLong("album_audio_id", row.optLong("audio_id"))))
         }
     }.distinctBy { it.hash }
 
-    fun resolve(hash: String, session: KugouAccount? = null): KugouLink {
+    suspend fun resolve(context: android.content.Context, hash: String, session: KugouAccount?,
+                        albumId: Long, audioId: Long): KugouLink {
         if (!hashPattern.matches(hash)) throw IOException("无效的酷狗曲目标识")
         val now = SystemClock.elapsedRealtime()
-        val cacheKey = "${session?.tag ?: "public"}:$hash"
+        val cacheKey = "${session?.tag ?: "public"}:$hash:$albumId:$audioId"
         links.get(cacheKey)?.takeIf { now - it.at < 60_000 }?.let { return it }
         if (session != null) {
-            val response = session.get("song/url", "hash" to hash)
+            val response = session.playback(context, hash, albumId, audioId)
             val data = response.optJSONObject("data") ?: response
-            val raw = data.optJSONArray("url")?.optString(0) ?: data.optString("url")
-            val audio = https(raw) ?: throw KugouUnavailable("当前账号没有可用的播放地址")
+            val audio = accountAudio(data)
             return KugouLink(audio, https(data.optString("imgUrl").replace("{size}","400")), now)
                 .also { links.put(cacheKey, it) }
         }
@@ -92,7 +97,30 @@ internal object KugouMusic {
         val session = tag?.let { expected ->
             KugouAccount.read(context)?.takeIf { it.tag == expected } ?: throw KugouUnavailable("请重新登录歌曲所属的账号")
         }
-        return resolve(uri.lastPathSegment.orEmpty(), session).audio
+        return kotlinx.coroutines.runBlocking {
+            resolve(context, uri.lastPathSegment.orEmpty(), session,
+                uri.getQueryParameter("album")?.toLongOrNull() ?: 0L,
+                uri.getQueryParameter("audio")?.toLongOrNull() ?: 0L).audio
+        }
+    }
+
+    fun accountAudio(data: JSONObject): Uri {
+        val status = data.optInt("status", 1)
+        if (status != 1) throw KugouUnavailable("酷狗未提供该版本的音频（状态 $status）")
+        val addresses = buildList {
+            for (key in listOf("url", "backup", "backupUrl")) {
+                when (val field = data.opt(key)) {
+                    is String -> add(field)
+                    is JSONArray -> for (i in 0 until field.length()) add(field.optString(i))
+                }
+            }
+        }
+        val candidates = addresses.mapNotNull { it.toHttpUrlOrNull() }
+            .filter { it.username.isEmpty() && it.password.isEmpty() }
+        val uri = candidates.firstOrNull { it.isHttps } ?: candidates.firstOrNull()
+            ?: throw KugouUnavailable("酷狗未返回这首录音的音频地址")
+        // Some granted CDN links use HTTP. Preserve their path and query, and use TLS.
+        return Uri.parse(uri.newBuilder().scheme("https").build().toString())
     }
 
     private fun https(value: String): Uri? = value.toHttpUrlOrNull()?.takeIf { it.isHttps }?.let { Uri.parse(it.toString()) }

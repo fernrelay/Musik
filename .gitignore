@@ -36,3 +36,9 @@
 **/*.log
 **/build/
 **/INTEGRATION.md
+
+!/kugou-client/
+/kugou-client/*
+!/kugou-client/bin/
+!/kugou-client/pubspec.yaml
+!/kugou-client/pubspec.lock

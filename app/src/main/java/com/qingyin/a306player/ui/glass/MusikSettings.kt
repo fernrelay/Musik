@@ -80,7 +80,7 @@ private enum class SettingsSheet { Account, Appearance, Color, Opacity, Backgrou
     Column(Modifier.fillMaxSize().verticalScroll(settingsScroll).padding(start=20.dp,end=20.dp,top=topInset+8.dp,bottom=8.dp)) {
         SettingsGroup("账号")
         SettingsLine("QQ 音乐账号",if(owner==null) "未登录" else "已登录",R.drawable.ic_glass_artist) {sheet=SettingsSheet.Account}
-        SettingsLine("酷狗音乐账号", "扫码登录与我的歌单", R.drawable.ic_glass_artist) { sheet=SettingsSheet.Kugou }
+        SettingsLine("酷狗音乐账号", "短信、扫码登录与我的歌单", R.drawable.ic_glass_artist) { sheet=SettingsSheet.Kugou }
         SettingsGroup("个性化")
         SettingsLine("外观",listOf("跟随系统","浅色","深色")[theme.coerceIn(0,2)],R.drawable.ic_glass_sun) {sheet=SettingsSheet.Appearance}
         SettingsLine("颜色",if (bing) "跟随 Bing 壁纸" else "自定义应用强调色",R.drawable.ic_glass_palette,!bing) {sheet=SettingsSheet.Color}
