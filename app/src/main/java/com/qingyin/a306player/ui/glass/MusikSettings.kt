@@ -45,7 +45,7 @@ import com.qingyin.a306player.ui.UiAppearance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class SettingsSheet { Account, Appearance, Color, Opacity, Background, WallpaperOpacity, Equalizer, AudioOutput, Diagnostics, Ai, Automation, About, Guide, Kugou }
+private enum class SettingsSheet { Account, Appearance, Color, Opacity, Background, WallpaperOpacity, Equalizer, AudioOutput, Diagnostics, Ai, Automation, About }
 
 @Composable fun GlassSettingsContent(
     onSheetOpenChanged: (Boolean) -> Unit = {},
@@ -80,7 +80,6 @@ private enum class SettingsSheet { Account, Appearance, Color, Opacity, Backgrou
     Column(Modifier.fillMaxSize().verticalScroll(settingsScroll).padding(start=20.dp,end=20.dp,top=topInset+8.dp,bottom=8.dp)) {
         SettingsGroup("账号")
         SettingsLine("QQ 音乐账号",if(owner==null) "未登录" else "已登录",R.drawable.ic_glass_artist) {sheet=SettingsSheet.Account}
-        SettingsLine("酷狗音乐账号", "短信、扫码登录与我的歌单", R.drawable.ic_glass_artist) { sheet=SettingsSheet.Kugou }
         SettingsGroup("个性化")
         SettingsLine("外观",listOf("跟随系统","浅色","深色")[theme.coerceIn(0,2)],R.drawable.ic_glass_sun) {sheet=SettingsSheet.Appearance}
         SettingsLine("颜色",if (bing) "跟随 Bing 壁纸" else "自定义应用强调色",R.drawable.ic_glass_palette,!bing) {sheet=SettingsSheet.Color}
@@ -130,13 +129,10 @@ private enum class SettingsSheet { Account, Appearance, Color, Opacity, Backgrou
         SettingsSheet.Diagnostics -> DiagnosticsSheet {sheet=null}
         SettingsSheet.Ai -> AiSheet {sheet=null}
         SettingsSheet.Automation -> com.qingyin.a306player.automation.AutomationSheet {sheet=null}
-        SettingsSheet.Kugou -> com.qingyin.a306player.KugouAccountSheet { sheet=null }
-        SettingsSheet.Guide -> com.qingyin.a306player.WelcomeGuide { sheet=null }
         SettingsSheet.About -> FullFrostedDialog("关于 Musik",{sheet=null}) {
             Icon(painterResource(R.drawable.ic_home_library),null,tint=LocalGlassPalette.current.text,modifier=Modifier.align(Alignment.CenterHorizontally).size(52.dp))
             Text("Musik",color=LocalGlassPalette.current.text,fontSize=30.sp,fontWeight=FontWeight.Bold,modifier=Modifier.align(Alignment.CenterHorizontally).padding(top=12.dp))
             Text("版本 ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）",color=LocalGlassPalette.current.secondary,fontSize=16.sp,modifier=Modifier.align(Alignment.CenterHorizontally).padding(top=8.dp))
-            DialogAction("查看新手引导", Modifier.fillMaxWidth()) { sheet = SettingsSheet.Guide }
             Text("Designed by liam",color=LocalGlassPalette.current.secondary,fontSize=12.sp,modifier=Modifier.align(Alignment.CenterHorizontally).padding(top=18.dp))
             Text("Powered by Codex & DeepSeek",color=LocalGlassPalette.current.secondary.copy(alpha=.8f),fontSize=12.sp,modifier=Modifier.align(Alignment.CenterHorizontally).padding(top=5.dp,bottom=8.dp))
         }

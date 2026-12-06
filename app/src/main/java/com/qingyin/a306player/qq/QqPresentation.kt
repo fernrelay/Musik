@@ -100,7 +100,7 @@ object QqPresentation {
         val uri = android.net.Uri.parse(url)
         val host = uri.host.orEmpty().lowercase()
         if (uri.scheme != "https" || !(host == "y.gtimg.cn" || host.endsWith(".y.qq.com") ||
-            host.endsWith(".kgimg.com") || host == "y.qq.com" || host.endsWith(".qpic.cn") || host == "qpic.cn")) return null
+            host == "y.qq.com" || host.endsWith(".qpic.cn") || host == "qpic.cn")) return null
         cachedArtwork(url, maxEdge)?.let { return it }
         val key = key(0, "cover", url)
         val cached = read(context, key)

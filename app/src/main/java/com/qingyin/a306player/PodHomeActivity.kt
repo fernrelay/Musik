@@ -96,20 +96,6 @@ open class PodHomeActivity : PlaybackActivity() {
         com.qingyin.a306player.ui.UiAppearance.showStatusBar(this, podRoot)
     }
 
-    internal fun playKugou(song: com.qingyin.a306player.kugou.KugouSong, cover: Uri?, account: String?, enqueue: Boolean) {
-        withController { player ->
-            val item = song.mediaItem(cover, account)
-            if (enqueue && player.mediaItemCount > 0) {
-                player.addMediaItem(item)
-                Toast.makeText(this, "已加入播放队列", Toast.LENGTH_SHORT).show()
-            } else {
-                player.setMediaItem(item)
-                player.prepare()
-                player.play()
-            }
-        }
-    }
-
     private fun playLocal(track: LocalTrackEntity, visible: List<LocalTrackEntity>) {
         withController { player ->
             val readable = visible.filter { it.readable }
@@ -151,8 +137,7 @@ open class PodHomeActivity : PlaybackActivity() {
                 val extras = item.mediaMetadata.extras
                 val bitmap = com.qingyin.a306player.ui.CoverTransition.artwork(item.mediaId) ?: withContext(Dispatchers.IO) {
                     val online=item.mediaId.split(":",limit=3)
-                    if (item.mediaId.startsWith("kugou:")) item.mediaMetadata.artworkUri?.let { com.qingyin.a306player.qq.QqPresentation.catalogArtwork(this@PodHomeActivity, it.toString(), 512) }
-                    else if(online.size==3 && online[0]=="qq") com.qingyin.a306player.qq.QqPresentation.artwork(this@PodHomeActivity,online[1].toLong(),extras?.getString("qqAlbumMid").orEmpty()) else ArtworkLoader.load(
+                    if(online.size==3 && online[0]=="qq") com.qingyin.a306player.qq.QqPresentation.artwork(this@PodHomeActivity,online[1].toLong(),extras?.getString("qqAlbumMid").orEmpty()) else ArtworkLoader.load(
                         this@PodHomeActivity,
                         item.localConfiguration?.uri ?: Uri.parse(item.mediaId),
                         extras?.getBoolean(PlaybackExtras.IS_NCM) == true,

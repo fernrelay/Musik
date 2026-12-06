@@ -37,8 +37,8 @@
 **/build/
 **/INTEGRATION.md
 
-!/kugou-client/
-/kugou-client/*
-!/kugou-client/bin/
-!/kugou-client/pubspec.yaml
-!/kugou-client/pubspec.lock
+!/screenshots/
+/screenshots/*
+!/screenshots/home.png
+!/screenshots/now-playing.png
+!/screenshots/listening-note.png

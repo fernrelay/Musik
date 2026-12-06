@@ -41,10 +41,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
-private enum class SearchSource(val label: String, val history: String) {
-    QQ("QQ 音乐", "qq"), LIBRARY("资料库", "library"), KUGOU("酷狗音乐", "kugou")
-}
-
 private val genres=listOf(
     "古典音乐" to R.drawable.genre_classical, "国际流行" to R.drawable.genre_pop,
     "C-Pop" to R.drawable.genre_cpop, "国语流行" to R.drawable.genre_mandopop,
@@ -73,8 +69,7 @@ private val genres=listOf(
     val play=rememberCollectionPlayer()
     val prefs=remember(owner){c.getSharedPreferences("music-search-"+(owner ?: "guest"),0)}
     var editing by rememberSaveable {mutableStateOf(false)}
-    var source by rememberSaveable { mutableStateOf(SearchSource.QQ) }
-    val local = source == SearchSource.LIBRARY
+    var local by rememberSaveable {mutableStateOf(false)}
     var typed by rememberSaveable {mutableStateOf("")}
     var focus by remember {mutableStateOf(false)}
     var submitted by rememberSaveable {mutableStateOf("")}
@@ -122,7 +117,7 @@ private val genres=listOf(
             cloudLists.filter {it.title.contains(term,true)}.forEach {add(CatalogHit(CatalogType.PLAYLIST,it.id.toString(),it.title,"QQ 音乐",count=it.songCount))}
         }
     }
-    val historyKey = source.history
+    val historyKey=if(local) "library" else "qq"
     var history by remember(historyKey,prefs){mutableStateOf(runCatching {
         val array=JSONArray(prefs.getString(historyKey,"[]"))
         List(array.length()){array.getJSONObject(it)}
@@ -148,7 +143,7 @@ private val genres=listOf(
     fun close() {editing=false;typed="";submitted="";focus=false;keyboard?.hide()}
     val active=LocalBrowserPageActive.current
     BackHandler(active && editing && menu==null && albumMenu==null && detail==null){close()}
-    LaunchedEffect(request){if(request>handled){handled=request;editing=true;focus=true;source=if(libraryScope) SearchSource.LIBRARY else SearchSource.QQ}}
+    LaunchedEffect(request){if(request>handled){handled=request;editing=true;focus=true;local=libraryScope}}
     LaunchedEffect(menu,albumMenu){onOverlay(menu!=null || albumMenu!=null)}
     DisposableEffect(Unit){onDispose {onOverlay(false)}}
     val speech=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {r->
@@ -158,9 +153,9 @@ private val genres=listOf(
         try {speech.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM))}
         catch(_:ActivityNotFoundException){editing=true;focus=true;Toast.makeText(c,"设备未安装语音输入，请输入关键词",Toast.LENGTH_SHORT).show()}
     }
-    LaunchedEffect(submitted,page,revision,source,owner,editing) {
+    LaunchedEffect(submitted,page,revision,local,owner,editing) {
         busy=false
-        if(!editing || submitted.isEmpty() || source != SearchSource.QQ) return@LaunchedEffect
+        if(!editing || submitted.isEmpty() || local) return@LaunchedEffect
         if(owner==null) {
             busy=true
             try {
@@ -192,8 +187,8 @@ private val genres=listOf(
             more=false
         } finally {busy=false}
     }
-    LaunchedEffect(submitted,catalogPage,revision,source,editing) {
-        if(source != SearchSource.QQ || !editing || submitted.isBlank()) return@LaunchedEffect
+    LaunchedEffect(submitted,catalogPage,revision,local,editing) {
+        if(local || !editing || submitted.isBlank()) return@LaunchedEffect
         catalogBusy=true;catalogError=false
         try {
             val found=QqRuntime.client(c).searchCatalog(submitted,catalogPage)
@@ -206,7 +201,7 @@ private val genres=listOf(
     val results=if(local) remember(library,typed){if(typed.isBlank()) emptyList() else library.filter {it.matchesSearch(typed.trim())}} else online
     val browseState=rememberLazyListState()
     val resultState=rememberLazyListState()
-    LaunchedEffect(source,submitted,filter){resultState.scrollToItem(0)}
+    LaunchedEffect(local,submitted,filter){resultState.scrollToItem(0)}
     val imeVisible=WindowInsets.ime.getBottom(LocalDensity.current)>0
     if(detail==null) ObserveDockTop(if(editing) resultState else browseState)
     val duration = if (PodMotion.enabled(LocalView.current)) 340 else 0
@@ -230,9 +225,9 @@ private val genres=listOf(
         }
         DialogHost(menu!=null || albumMenu!=null,content={
             SearchScene(
-                editing = editing, browseState = browseState, searchSource = source,
+                editing = editing, browseState = browseState, local = local,
                 selectScope = { index ->
-                    source = SearchSource.entries[index]
+                    local = index == 1
                     if (typed.isNotBlank()) {
                         submitted = typed.trim()
                         page = 1
@@ -255,7 +250,7 @@ private val genres=listOf(
                         Row(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,top=10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
                             pair.forEach {(label,image)->
                                 Box(Modifier.weight(1f).aspectRatio(1.78f).clip(RoundedCornerShape(13.dp))
-                                    .clickable {source=SearchSource.QQ;submit(label,"qq")},contentAlignment=Alignment.BottomStart){
+                                    .clickable {local=false;submit(label,"qq")},contentAlignment=Alignment.BottomStart){
                                     Image(painterResource(image),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
                                     Spacer(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black.copy(alpha=.24f)))))
                                     Text(label,color=Color.White,fontWeight=FontWeight.SemiBold,fontSize=17.sp,modifier=Modifier.padding(12.dp))
@@ -265,7 +260,7 @@ private val genres=listOf(
                     }
                 }
             }) {
-                if(source != SearchSource.KUGOU && typed.isNotBlank() && (local || submitted.isNotEmpty())) {
+                if(typed.isNotBlank() && (local || submitted.isNotEmpty())) {
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
                         listOf("最佳结果","艺人","专辑","歌曲","播放列表").forEach {label->
                             Text(label,Modifier.clip(CircleShape).background(if(label==filter) palette.accent else Color.Transparent)
@@ -274,9 +269,7 @@ private val genres=listOf(
                         }
                     }
                 }
-                if (source == SearchSource.KUGOU && submitted.isNotBlank()) {
-                    key(submitted, revision) { KugouSearchResults(submitted, resultState, imeVisible) }
-                } else LazyColumn(state=resultState,contentPadding=PaddingValues(bottom=if(imeVisible) 20.dp else 150.dp)){
+                LazyColumn(state=resultState,contentPadding=PaddingValues(bottom=if(imeVisible) 20.dp else 150.dp)){
                     if(typed.isBlank()) {
                         item {Row(Modifier.fillMaxWidth().padding(vertical=13.dp),verticalAlignment=Alignment.CenterVertically){
                             Text("最近搜索",Modifier.weight(1f),color=palette.text,fontWeight=FontWeight.Bold,fontSize=18.sp)
@@ -289,8 +282,6 @@ private val genres=listOf(
                             else BrowseRow(row.getString("term"),R.drawable.ic_glass_search){submit(row.getString("term"))}
                         }
                         if(history.isEmpty()) item {Text("暂无搜索记录",color=palette.secondary,fontSize=14.sp)}
-                    } else if (source == SearchSource.KUGOU) {
-                        item { BrowseRow("搜索“$typed”", R.drawable.ic_glass_search) { submit(typed) } }
                     } else if(!local && submitted.isEmpty()) {
                         item {BrowseRow("搜索“$typed”",R.drawable.ic_glass_search){submit(typed)}}
                     } else {
@@ -370,7 +361,7 @@ private fun CollectionSong.matchesSearch(text:String)=title.contains(text,true)|
 @Composable private fun SearchScene(
     editing: Boolean,
     browseState: LazyListState,
-    searchSource: SearchSource,
+    local: Boolean,
     selectScope: (Int) -> Unit,
     close: () -> Unit,
     field: @Composable () -> Unit,
@@ -429,7 +420,7 @@ private fun CollectionSong.matchesSearch(text:String)=title.contains(text,true)|
                 if (editingFraction > 0f) {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
                         .graphicsLayer { alpha = editingFraction; translationY = (1f - editingFraction) * 10.dp.toPx() }) {
-                        GlassCategories(searchSource.ordinal, SearchSource.entries.map { it.label }, "搜索范围",
+                        GlassCategories(if (local) 1 else 0, listOf("QQ 音乐", "资料库"), "搜索范围",
                             height = selectorHeight, verticalInset = 0.dp, surfaceFinish = finish, onSelect = selectScope)
                     }
                 }

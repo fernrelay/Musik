@@ -12,8 +12,8 @@ android {
         minSdk 31
         targetSdk 35
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        versionCode 52
-        versionName 'Musik V27'
+        versionCode 50
+        versionName 'Musik V25'
     }
 
     buildTypes {
@@ -47,18 +47,6 @@ android {
         compose true
     }
 }
-
-def kugouAssets = layout.buildDirectory.dir('generated/kugouAssets')
-def buildKugouClient = tasks.register('buildKugouClient', Exec) {
-    workingDir rootProject.file('kugou-client')
-    inputs.files(fileTree(workingDir) { include 'bin/*.dart', 'pubspec.yaml', 'pubspec.lock' })
-    outputs.dir(kugouAssets)
-    def dart = providers.gradleProperty('dartExecutable').getOrElse('dart')
-    commandLine dart, 'bin/build.dart', kugouAssets.get().asFile.absolutePath
-    if (gradle.startParameter.offline) args '--offline'
-}
-android.sourceSets.main.assets.srcDir(kugouAssets)
-tasks.named('preBuild').configure { dependsOn buildKugouClient }
 
 dependencies {
     implementation project(':deepseek-client')

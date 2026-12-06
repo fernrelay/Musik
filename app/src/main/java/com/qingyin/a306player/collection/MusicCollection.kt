@@ -237,7 +237,6 @@ class MusicCollection(private val context:Context) {
 
     suspend fun toggleLiked(item:MediaItem) {
         val key=item.mediaId
-        check(!key.startsWith("kugou:")) { "酷狗歌单当前仅支持读取，可在酷狗 App 中收藏" }
         if(key.startsWith("qq:")) {
             val owner=checkNotNull(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vault.load()?.musicId}) {"请在设置中登录 QQ 音乐"}
             val song=checkNotNull(item.onlineSong(owner)?.online) {"QQ 音乐账号已切换"}

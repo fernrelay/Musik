@@ -23,8 +23,7 @@ class PlaybackStateStore(context: Context) {
         val timeline = player.currentTimeline
         if (savedTimeline !== timeline) {
             localQueue = (0 until player.mediaItemCount).none {
-                val item = player.getMediaItemAt(it)
-                item.mediaId.startsWith("kugou:") || item.mediaMetadata.extras?.getBoolean(PlaybackExtras.IS_QQ_ONLINE, false) == true
+                player.getMediaItemAt(it).mediaMetadata.extras?.getBoolean(PlaybackExtras.IS_QQ_ONLINE, false) == true
             }
             if (localQueue) saveQueue(player)
             savedTimeline = timeline

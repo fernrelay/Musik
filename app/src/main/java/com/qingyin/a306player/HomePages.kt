@@ -78,12 +78,6 @@ internal fun MusikRootPages(
     GlassTheme {
         val palette = LocalGlassPalette.current
         val entry = (LocalContext.current.findHostActivity() as? PodHomeActivity)?.entry
-        val host = LocalContext.current
-        val welcomePrefs = remember(host) { host.getSharedPreferences("musik-welcome", 0) }
-        var welcome by rememberSaveable {
-            mutableStateOf(entry == PodHomeActivity.Entry.Home && !welcomePrefs.getBoolean("finished", false) &&
-                host.packageManager.getPackageInfo(host.packageName, 0).let { it.firstInstallTime == it.lastUpdateTime })
-        }
         val launchAccount = entry == PodHomeActivity.Entry.Account
         var currentPage by rememberSaveable { mutableIntStateOf(if (launchAccount) 3 else 0) }
         var settingsSheetOpen by remember { mutableStateOf(false) }
@@ -119,7 +113,7 @@ internal fun MusikRootPages(
         }
         val menuHost = remember { BrowserMenuHost() }
         val slot=remember {DialogSlot()}
-        val modal=welcome || slot.body!=null
+        val modal=slot.body!=null
         val modalScene=if(modal) rememberModalBackdrop(source) else null
         val blurPx=with(LocalDensity.current){3.5.dp.toPx()}
         val blurEffect=remember(blurPx){androidx.compose.ui.graphics.BlurEffect(blurPx,blurPx,androidx.compose.ui.graphics.TileMode.Clamp)}
@@ -167,14 +161,7 @@ internal fun MusikRootPages(
                 }
             }
             }
-            if (welcome && modalScene != null) {
-                CompositionLocalProvider(LocalPageBackdrop provides modalScene) {
-                    WelcomeGuide {
-                        welcomePrefs.edit().putBoolean("finished", true).apply()
-                        welcome = false
-                    }
-                }
-            } else if(modalScene!=null) slot.body?.let {sheet->CompositionLocalProvider(LocalPageBackdrop provides modalScene,
+            if(modalScene!=null) slot.body?.let {sheet->CompositionLocalProvider(LocalPageBackdrop provides modalScene,
                 LocalBrowserMenus provides (if(currentPage in 1..2) menuHost else null)) {sheet()}}
         }
         }

@@ -1,9 +1,5 @@
 # Third-party notices
 
-## kugou_api
-
-Musik compiles the SMS login, QR login, playlist and playback APIs from [kugou_api 0.2.0](https://pub.dev/packages/kugou_api/versions/0.2.0) (BSD-3-Clause) with Dart. The Android app executes the bundled script in a local WebView and sends HTTPS requests with OkHttp. Source dependencies are pinned in `kugou-client/pubspec.lock`. License texts ship in `assets/kugou/licenses.txt`.
-
 ## Backdrop / AndroidLiquidGlass
 
 - Artifact: `io.github.kyant0:backdrop:1.0.0` (Android AAR, packaged in the APK).

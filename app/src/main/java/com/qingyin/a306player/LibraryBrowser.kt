@@ -386,7 +386,6 @@ internal fun CollectionSong.albumKey() = local?.let(HomePins::albumKey) ?: "albu
                                 if(cloudVisible && cloudError.isNotEmpty()) item {
                                     ActionText(cloudError,Modifier.padding(horizontal=20.dp)){refresh++}
                                 }
-                                item(key="kugou-account-playlists") { BrowseRow("酷狗音乐歌单", R.drawable.ic_home_library) { sheet="酷狗音乐歌单" } }
                             }
                             else ->{
                                 fun LazyListScope.songs(group:List<CollectionSong>) {
@@ -430,7 +429,6 @@ internal fun CollectionSong.albumKey() = local?.let(HomePins::albumKey) ?: "albu
             MediaAlbumMenu(s.albumHit(),songs,{albumMenu=null},player,{albumMenu=null;enter("album:"+s.albumKey())})
         }
         when(sheet) {
-            "酷狗音乐歌单" -> KugouAccountSheet { sheet="" }
             "歌曲排序","歌曲筛选" -> BrowserPopover({sheet=""}) {
                 val sorting=sheet=="歌曲排序"
                 val choices=if(sorting) listOf(1 to "名称",3 to "添加日期",2 to "艺人") else listOf(0 to "所有歌曲",1 to "喜爱",2 to "下载")

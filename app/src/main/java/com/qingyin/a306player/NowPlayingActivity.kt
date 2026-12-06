@@ -410,7 +410,7 @@ class NowPlayingActivity : com.qingyin.a306player.ui.PlaybackActivity() {
                 val ncm=extras?.getBoolean(PlaybackExtras.IS_NCM)==true
                 val format=extras?.getString(PlaybackExtras.SOURCE_FORMAT).orEmpty()
                 val source=buildList {
-                    add(when { item.mediaId.startsWith("kugou:") -> "酷狗音乐"; extras?.getBoolean(PlaybackExtras.IS_QQ_ONLINE)==true -> "QQ 音乐"; else -> "本地" })
+                    add(if(extras?.getBoolean(PlaybackExtras.IS_QQ_ONLINE)==true) "QQ 音乐" else "本地")
                     if(format.isNotBlank()) add(if(ncm) "NCM 内 $format" else format)
                 }.joinToString(" · ")
                 val specs=listOfNotNull(
@@ -444,8 +444,7 @@ class NowPlayingActivity : com.qingyin.a306player.ui.PlaybackActivity() {
             val owner=parts.takeIf {it.size==3 && it[0]=="qq"}?.get(1)?.toLongOrNull()
             val art=com.qingyin.a306player.ui.CoverTransition.artwork(item.mediaId) ?: withContext(Dispatchers.IO) {
                 runCatching {
-                    if (item.mediaId.startsWith("kugou:")) item.mediaMetadata.artworkUri?.let { com.qingyin.a306player.qq.QqPresentation.catalogArtwork(this@NowPlayingActivity, it.toString(), 512) }
-                    else if(owner!=null) com.qingyin.a306player.qq.QqPresentation.artwork(this@NowPlayingActivity,owner,extras?.getString("qqAlbumMid").orEmpty())
+                    if(owner!=null) com.qingyin.a306player.qq.QqPresentation.artwork(this@NowPlayingActivity,owner,extras?.getString("qqAlbumMid").orEmpty())
                     else ArtworkLoader.load(this@NowPlayingActivity,item.localConfiguration?.uri ?: Uri.parse(item.mediaId),extras?.getBoolean(PlaybackExtras.IS_NCM)==true,maxEdge=900)
                 }.getOrNull()
             }

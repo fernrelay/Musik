@@ -59,10 +59,7 @@ class PlaybackService : MediaSessionService() {
         val defaultMediaSourceFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(this, httpDataSourceFactory))
         val ncmMediaSourceFactory = ProgressiveMediaSource.Factory(NcmDataSource.Factory(contentResolver))
         val qqFactory = ProgressiveMediaSource.Factory { com.qingyin.a306player.qq.QqDataSource(this) }.setLoadErrorHandlingPolicy(androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(0))
-        val kugouFactory = ProgressiveMediaSource.Factory(androidx.media3.datasource.ResolvingDataSource.Factory(httpDataSourceFactory) { spec ->
-            spec.withUri(com.qingyin.a306player.kugou.KugouMusic.forPlayback(this, spec.uri))
-        })
-        val mediaSourceFactory = RoutingMediaSourceFactory(defaultMediaSourceFactory, ncmMediaSourceFactory, qqFactory, kugouFactory)
+        val mediaSourceFactory = RoutingMediaSourceFactory(defaultMediaSourceFactory, ncmMediaSourceFactory, qqFactory)
 
         player = ExoPlayer.Builder(this, renderersFactory)
             .setMediaSourceFactory(mediaSourceFactory)
@@ -217,7 +214,6 @@ class PlaybackService : MediaSessionService() {
         private val defaultFactory: DefaultMediaSourceFactory,
         private val ncmFactory: ProgressiveMediaSource.Factory,
         private val qqFactory: ProgressiveMediaSource.Factory,
-        private val kugouFactory: ProgressiveMediaSource.Factory,
     ) : MediaSource.Factory {
         override fun setDrmSessionManagerProvider(
             drmSessionManagerProvider: androidx.media3.exoplayer.drm.DrmSessionManagerProvider
@@ -240,8 +236,6 @@ class PlaybackService : MediaSessionService() {
         override fun createMediaSource(mediaItem: MediaItem): MediaSource =
             if (mediaItem.localConfiguration?.uri?.scheme=="qingyin-qq") {
                 qqFactory.createMediaSource(mediaItem)
-            } else if (mediaItem.localConfiguration?.uri?.scheme == "musik-kugou") {
-                kugouFactory.createMediaSource(mediaItem)
             } else if (PlaybackMediaItem.isNcm(mediaItem)) {
                 ncmFactory.createMediaSource(mediaItem)
             } else {
