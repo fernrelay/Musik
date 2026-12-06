@@ -58,3 +58,10 @@
 | `deepseek-client` | DeepSeek 请求、工具调用、歌曲资料与歌词检索 |
 
 玻璃效果和播放器所用的开源组件见[第三方声明](THIRD-PARTY-NOTICES.md)。
+
+## 许可证
+
+Musik 作者拥有版权的原创代码采用 [MIT 许可证](LICENSE)，以下部分除外。
+
+- `qqmusic-client/` 及从 QQ 上游项目移植的代码不在此 MIT 授权范围内。模块参考了 QQMusicApi 和 simple-music，两者分别声明 GPL-3.0-or-later 和 GPL-3.0-only。具体版本和用途见[第三方声明](THIRD-PARTY-NOTICES.md#qq-music-client)。
+- 第三方组件及其改编代码保留各自的许可证，包括采用 Apache-2.0 的液态玻璃组件。专辑封面、歌词、商标及截图中出现的第三方素材由各自权利人享有权利。

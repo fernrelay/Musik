@@ -16,20 +16,20 @@
 
 The new `:deepseek-client` uses the existing pinned OkHttp 4.12.0, kotlinx-coroutines 1.9.0 and kotlinx-serialization-json 1.7.3 dependencies (Apache-2.0). The native HTTP/tool boundary was implemented in this repository against the official DeepSeek Chat Completions and Tool Calls documentation, checked 2026-10-22. No third-party agent runtime, server, CLI or JS engine was added. Provider API usage remains subject to the user's own DeepSeek account and service terms.
 
-## 0.9.2 discovery / presentation
+## QQ Music client
 
-Same pinned sources as below. QQMusicApi search/song models and searchID generation were inspected; simple-music Web lyric parameters, text decoding and album image URL format were inspected. Its package.json explicitly declares GPL-3.0-only. APK uses minimal Kotlin implementations, not the upstream servers or runtime engines. App additionally declares the already-used OkHttp 4.12.0 for an isolated cookie-free image client. See docs/acceptance-0.9.2/REPORT.md for endpoint choices and actual validation.
+The root MIT grant excludes `qqmusic-client/` and code ported from the upstream projects below. V25 uses a Kotlin client. The implementation records identify both Android protocol references and requests ported from upstream code.
 
-## 0.9.1 QQ Music native client references
+| Upstream | License declared at the cited revisions | Use in Musik |
+| --- | --- | --- |
+| [L-1124/QQMusicApi](https://github.com/L-1124/QQMusicApi) | [GPL-3.0-or-later](https://github.com/L-1124/QQMusicApi/blob/ba95861ee9391f5b5f60f89caa8d4de4af160c8b/pyproject.toml) | [Initial revision](https://github.com/L-1124/QQMusicApi/tree/ba95861ee9391f5b5f60f89caa8d4de4af160c8b) for Android login, session handling, search, playlists, and playback URLs. [Later revision](https://github.com/L-1124/QQMusicApi/tree/c046788dd1f11daacc74da487cbbf1bcd8ac6f33) for recommendations, song types, and playlist operations. |
+| [Yyyangshenghao/simple-music](https://github.com/Yyyangshenghao/simple-music) | [GPL-3.0-only](https://github.com/Yyyangshenghao/simple-music/blob/353caf01c4ccf638c00c2caa4785a82ab3331b77/package.json) | [Playback and lyric requests](https://github.com/Yyyangshenghao/simple-music/blob/353caf01c4ccf638c00c2caa4785a82ab3331b77/server/lib/qq-client.ts), including quality-specific filenames, playback URLs, lyric decoding, and cover image addresses. A [later account-data route](https://github.com/Yyyangshenghao/simple-music/blob/d1adb95b75df1d6089c3f183ffb1aa350c908cad/server/routes/qq-account-data.ts#L70-L104) was consulted for playlist selection. |
 
-- [L-1124/QQMusicApi](https://github.com/L-1124/QQMusicApi), commit `ba95861ee9391f5b5f60f89caa8d4de4af160c8b`, GPL-3.0-or-later. Inspected Android CGI modules, response models and session handling.
-- [Yyyangshenghao/simple-music](https://github.com/Yyyangshenghao/simple-music), commit `353caf01c4ccf638c00c2caa4785a82ab3331b77`, root LICENSE: GPL v3. Inspected `server/lib/qq-client.ts`: media_mid, quality filenames and preservation of signed purl. Its Web CGI is not substituted for the Android login protocol.
-- Neither upstream runtime/server is packaged or deployed. These are protocol/source references, not APK runtime dependencies. This does not by itself settle derivative-work or distribution licensing; the current deliverable is personal Debug testing, with source retained. Review licensing before redistribution.
-- AndroidX Media3 1.6.1 / Room 2.7.0 / RecyclerView 1.4.0, OkHttp 4.12.0, Kotlin/coroutines: existing native dependencies remain; no Node, Python or JS engine in APK.
+The [V25 Kotlin contract definitions](qqmusic-client/src/main/kotlin/com/qingyin/qqmusic/QqFeatureContracts.kt) record the later references in the source. A copy of the [GNU GPL version 3](qqmusic-client/licenses/GPL-3.0.txt) is included for reference. The upstream terms continue to apply to material covered by those licenses, including any obligations applicable to distribution of a combined work.
 
-The local-only statements below are historical and do not describe the 0.9.1 APK, which has INTERNET permission.
+AndroidX Media3, Room, RecyclerView, OkHttp and Kotlin libraries retain their upstream licenses.
 
-网易云相关条目是阶段 3 历史核对记录。当前 `0.5.0-local-only` APK 不包含网易云入口、网络权限或这些在线依赖。
+The NetEase entries below are historical references from earlier builds.
 
 ## NeteaseCloudMusicApiEnhanced/api-enhanced
 

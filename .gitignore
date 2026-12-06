@@ -5,6 +5,7 @@
 !/.gitattributes
 !/README.md
 !/README.en.md
+!/LICENSE
 !/THIRD-PARTY-NOTICES.md
 !/build.gradle
 !/settings.gradle
@@ -22,6 +23,9 @@
 /core-ncm/*
 /deepseek-client/*
 /qqmusic-client/*
+!/qqmusic-client/licenses/
+/qqmusic-client/licenses/*
+!/qqmusic-client/licenses/GPL-3.0.txt
 !/*/build.gradle
 !/*/src/
 **/local.properties

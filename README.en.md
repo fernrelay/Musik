@@ -58,3 +58,10 @@ In Windows PowerShell, use `./gradlew.bat`. The debug APK is written to `app/bui
 | `deepseek-client` | DeepSeek requests, tool calls, and research for listening notes and lyrics |
 
 For the open-source components behind the glass effects and the player, see the [third-party notices](THIRD-PARTY-NOTICES.md).
+
+## License
+
+The [MIT License](LICENSE) covers original code copyrighted by the Musik contributors, with the following exclusions.
+
+- The `qqmusic-client/` module and code ported from its upstream projects are outside this MIT grant. The module draws on QQMusicApi (GPL-3.0-or-later) and simple-music (GPL-3.0-only). See the [third-party notices](THIRD-PARTY-NOTICES.md#qq-music-client) for the revisions and their uses.
+- Third-party components and adaptations retain their respective licenses, including the Apache-2.0 glass components. Album artwork, lyrics, trademarks, and third-party material shown in screenshots remain the property of their respective rights holders.
