@@ -1,5 +1,7 @@
 # Musik
 
+**简体中文** | [English](README.en.md)
+
 我是一名大三学生，喜欢听歌。Musik 就是我出于爱好，在 AI 的帮助下一点点做出来的 Android 播放器。我想让找歌、整理歌单、读歌词和了解一首歌背后的故事，都能在听歌时顺手完成。
 
 **[下载 Musik V25 安装包](https://github.com/liamtang2007/Musik/releases/download/v25/Musik-V25-Final.apk)** · Android 12 及以上 · [版本说明](https://github.com/liamtang2007/Musik/releases/tag/v25)

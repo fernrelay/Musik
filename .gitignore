@@ -4,6 +4,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/README.en.md
 !/THIRD-PARTY-NOTICES.md
 !/build.gradle
 !/settings.gradle
